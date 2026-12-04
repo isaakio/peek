@@ -1,0 +1,528 @@
+/* The watch page inside the zoom window. Every rule is scoped to html.ytz. */
+html.ytz {
+  --ytz-bg: #fff;
+  --ytz-fg: #0f0f0f;
+  --ytz-muted: #606060;
+  --ytz-chip: #f2f2f2;
+  --ytz-line: #e5e5e5;
+  --ytz-top: 52px;
+  --ytz-bottom: 64px; /* bar heights must match SIZE in page.js */
+  --ytz-side: 0px;
+  --ytz-panel-width: min(420px, 42vw);
+  overflow: hidden !important;
+  background: var(--ytz-bg) !important;
+}
+
+html.ytz[dark] {
+  --ytz-bg: #0f0f0f;
+  --ytz-fg: #f1f1f1;
+  --ytz-muted: #aaa;
+  --ytz-chip: #272727;
+  --ytz-line: #333;
+}
+
+html.ytz[data-ytz-panel] {
+  --ytz-side: var(--ytz-panel-width);
+}
+
+/* Hide the normal page; only the player, the open panel and popups show. */
+html.ytz ytd-app {
+  visibility: hidden;
+}
+
+html.ytz #masthead-container,
+html.ytz ytd-masthead,
+html.ytz #guide,
+html.ytz tp-yt-app-drawer,
+html.ytz ytd-mini-guide-renderer {
+  display: none !important;
+}
+
+html.ytz ytd-popup-container {
+  visibility: visible;
+}
+
+/* Save memory: don't draw what can't be seen. Comments and recommended videos
+   load only when their panel is opened, and the glow behind the video is off. */
+html.ytz:not([data-ytz-panel="comments"]) ytd-comments#comments,
+html.ytz:not([data-ytz-panel="recommended"]) #related,
+html.ytz #cinematics,
+html.ytz #cinematic-container {
+  display: none !important;
+}
+
+/* ---------- Video ---------- */
+
+html.ytz #ytd-player {
+  visibility: visible;
+  position: fixed !important;
+  top: var(--ytz-top) !important;
+  right: var(--ytz-side) !important;
+  bottom: var(--ytz-bottom) !important;
+  left: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  z-index: 2100 !important;
+  border-radius: 0 !important;
+  background: #000;
+}
+
+html.ytz #ytd-player > #container,
+html.ytz #movie_player {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+}
+
+html.ytz #movie_player .html5-video-container {
+  width: 100%;
+  height: 100%;
+}
+
+html.ytz #movie_player video.html5-main-video {
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
+}
+
+/* ---------- Right-hand panel ---------- */
+
+html.ytz[data-ytz-panel="description"] ytd-watch-metadata,
+html.ytz[data-ytz-panel="comments"] ytd-comments#comments,
+html.ytz[data-ytz-panel="recommended"] #related {
+  visibility: visible;
+  display: block !important;
+  position: fixed !important;
+  top: var(--ytz-top) !important;
+  right: 0 !important;
+  bottom: var(--ytz-bottom) !important;
+  left: auto !important;
+  box-sizing: border-box;
+  width: var(--ytz-panel-width) !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 12px 16px !important;
+  overflow: hidden auto !important;
+  overscroll-behavior: contain;
+  z-index: 2100 !important;
+  background: var(--ytz-bg);
+  border-left: 1px solid var(--ytz-line);
+}
+
+/* ---------- Speed and volume boost sliders ---------- */
+
+html.ytz .ytz-slider {
+  position: fixed;
+  top: calc(var(--ytz-top) + 4px);
+  z-index: 2180;
+  box-sizing: border-box;
+  width: 240px;
+  padding: 12px 16px;
+  border: 1px solid var(--ytz-line);
+  border-radius: 12px;
+  background: var(--ytz-bg);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  color: var(--ytz-fg);
+  font: 14px/20px Roboto, Arial, sans-serif;
+}
+
+html.ytz .ytz-slider[hidden] {
+  display: none;
+}
+
+html.ytz .ytz-slider-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+html.ytz .ytz-slider input {
+  width: 100%;
+  margin: 0;
+  accent-color: #3ea6ff;
+  cursor: pointer;
+}
+
+html.ytz .ytz-slider-presets {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+html.ytz .ytz-slider-presets button {
+  flex: 1;
+  height: 28px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ytz-chip);
+  color: inherit;
+  font: 500 12px Roboto, Arial, sans-serif;
+  cursor: pointer;
+}
+
+html.ytz .ytz-slider-presets button[aria-pressed="true"] {
+  background: var(--ytz-fg);
+  color: var(--ytz-bg);
+}
+
+/* ---------- Transcript panel ---------- */
+
+html.ytz #ytz-transcript {
+  position: fixed;
+  top: var(--ytz-top);
+  right: 0;
+  bottom: var(--ytz-bottom);
+  z-index: 2100;
+  display: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: var(--ytz-panel-width);
+  border-left: 1px solid var(--ytz-line);
+  background: var(--ytz-bg);
+  color: var(--ytz-fg);
+  font: 14px/20px Roboto, Arial, sans-serif;
+}
+
+html.ytz[data-ytz-panel="transcript"] #ytz-transcript {
+  display: flex;
+}
+
+html.ytz .ytz-transcript-head {
+  padding: 12px 16px 8px;
+}
+
+html.ytz .ytz-transcript-head h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+html.ytz .ytz-transcript-head input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--ytz-line);
+  border-radius: 18px;
+  background: var(--ytz-chip);
+  color: inherit;
+  font: inherit;
+}
+
+html.ytz .ytz-transcript-status {
+  margin: 6px 0 0;
+  color: var(--ytz-muted);
+  font-size: 13px;
+}
+
+html.ytz .ytz-transcript-status:empty {
+  display: none;
+}
+
+html.ytz .ytz-transcript-list {
+  flex: 1;
+  min-height: 0;
+  padding: 0 8px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html.ytz .ytz-line {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+html.ytz .ytz-line[hidden] {
+  display: none;
+}
+
+html.ytz .ytz-line:hover,
+html.ytz .ytz-line.ytz-now {
+  background: var(--ytz-chip);
+}
+
+html.ytz .ytz-line-time {
+  flex: none;
+  min-width: 44px;
+  color: #3ea6ff;
+}
+
+html.ytz .ytz-line mark {
+  border-radius: 2px;
+  background: #fde047;
+  color: #0f0f0f;
+}
+
+/* Like and dislike already sit in the bottom bar. */
+html.ytz ytd-watch-metadata #actions {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+html.ytz ytd-watch-metadata #top-row {
+  flex-wrap: wrap;
+}
+
+/* ---------- Top and bottom bars ---------- */
+
+html.ytz #ytz-top,
+html.ytz #ytz-bottom {
+  position: fixed;
+  right: 0;
+  left: 0;
+  z-index: 2150;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  background: var(--ytz-bg);
+  color: var(--ytz-fg);
+  font: 14px Roboto, Arial, sans-serif;
+}
+
+html.ytz #ytz-top {
+  top: 0;
+  height: var(--ytz-top);
+}
+
+html.ytz #ytz-bottom {
+  bottom: 0;
+  height: var(--ytz-bottom);
+}
+
+html.ytz .ytz-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Channel picture, title, channel, views and date in the bottom left. */
+html.ytz .ytz-about {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+html.ytz .ytz-avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--ytz-chip);
+}
+
+html.ytz .ytz-avatar[hidden] {
+  display: none;
+}
+
+html.ytz .ytz-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+html.ytz .ytz-info {
+  flex: 1;
+  min-width: 0;
+}
+
+html.ytz .ytz-title,
+html.ytz .ytz-channel,
+html.ytz .ytz-stats {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+html.ytz .ytz-title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+html.ytz .ytz-meta {
+  display: flex;
+  min-width: 0;
+  color: var(--ytz-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+html.ytz .ytz-channel {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--ytz-fg);
+  text-decoration: none;
+}
+
+html.ytz a.ytz-channel[href]:hover {
+  text-decoration: underline;
+}
+
+html.ytz .ytz-stats {
+  flex: 0 100 auto;
+  min-width: 0;
+}
+
+html.ytz .ytz-channel:not(:empty) + .ytz-stats:not(:empty)::before {
+  content: "•";
+  margin: 0 6px;
+}
+
+html.ytz .ytz-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 38px;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: inherit;
+  font: 500 13px Roboto, Arial, sans-serif;
+  cursor: pointer;
+}
+
+html.ytz .ytz-chip {
+  background: var(--ytz-chip);
+}
+
+html.ytz .ytz-button:hover {
+  background: var(--ytz-line);
+}
+
+html.ytz .ytz-button[aria-pressed="true"] {
+  background: var(--ytz-fg);
+  color: var(--ytz-bg);
+}
+
+html.ytz .ytz-button:focus-visible {
+  outline: 2px solid #3ea6ff;
+  outline-offset: -2px;
+}
+
+html.ytz .ytz-button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Narrow windows: icons only on top (the speed and boost numbers stay). */
+@media (max-width: 900px) {
+  html.ytz #ytz-top .ytz-button:not(.ytz-number) span {
+    display: none;
+  }
+}
+
+html.ytz #ytz-top .ytz-button span:empty {
+  display: none;
+}
+
+/* Portrait videos: the title gets its own row in the bottom bar. */
+@media (max-width: 639px) {
+  html.ytz {
+    --ytz-bottom: 104px;
+  }
+
+  html.ytz #ytz-top {
+    gap: 0;
+    padding: 0 6px;
+  }
+
+  html.ytz #ytz-top .ytz-group {
+    gap: 0;
+  }
+
+  html.ytz #ytz-top .ytz-button {
+    min-width: 36px;
+    padding: 0 6px;
+  }
+
+  /* Once a number shows, it replaces the icon to save room. */
+  html.ytz #ytz-top .ytz-number svg {
+    display: none;
+  }
+
+  html.ytz #ytz-bottom {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 6px;
+  }
+
+  html.ytz .ytz-about {
+    flex-basis: 100%;
+  }
+}
+
+html.ytz #ytz-toast {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  z-index: 2200;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: #f1f1f1;
+  color: #0f0f0f;
+  font: 14px Roboto, Arial, sans-serif;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+html.ytz #ytz-toast.ytz-show {
+  opacity: 1;
+}
+
+/* ---------- Mini player and fullscreen: video only ---------- */
+
+html.ytz.ytz-mini,
+html.ytz.ytz-fullscreen {
+  --ytz-top: 0px;
+  --ytz-bottom: 0px;
+  --ytz-side: 0px !important;
+}
+
+html.ytz.ytz-mini #ytz-top,
+html.ytz.ytz-mini #ytz-bottom,
+html.ytz.ytz-fullscreen #ytz-top,
+html.ytz.ytz-fullscreen #ytz-bottom,
+html.ytz.ytz-mini ytd-watch-metadata,
+html.ytz.ytz-mini ytd-comments#comments,
+html.ytz.ytz-mini #related,
+html.ytz.ytz-mini #ytz-transcript,
+html.ytz.ytz-fullscreen #ytz-transcript,
+html.ytz.ytz-mini .ytz-slider,
+html.ytz.ytz-fullscreen .ytz-slider,
+html.ytz.ytz-fullscreen ytd-watch-metadata,
+html.ytz.ytz-fullscreen ytd-comments#comments,
+html.ytz.ytz-fullscreen #related {
+  display: none !important;
+}

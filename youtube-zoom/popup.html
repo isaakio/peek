@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Peek settings</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>Peek</h1>
+
+  <section>
+    <h2>Home page</h2>
+    <label class="row">
+      <span>Videos per row</span>
+      <select id="columns">
+        <option value="0">YouTube default</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+        <option value="7">7</option>
+        <option value="8">8</option>
+      </select>
+    </label>
+
+    <div class="row">
+      <label for="sideSpace">Space on the sides</label>
+      <output id="sideSpace-value" for="sideSpace"></output>
+    </div>
+    <input type="range" id="sideSpace" min="0" max="30" step="1">
+  </section>
+
+  <section>
+    <h2>Home page filters</h2>
+    <fieldset>
+      <legend>Video length in minutes</legend>
+      <label>At least <input type="number" id="homeMinMinutes" min="0" step="1" placeholder="Any"></label>
+      <label>At most <input type="number" id="homeMaxMinutes" min="0" step="1" placeholder="Any"></label>
+    </fieldset>
+    <p class="error" id="length-error" role="alert"></p>
+    <label class="row">
+      <span>Uploaded</span>
+      <select id="homeMaxAgeDays">
+        <option value="0">Any time</option>
+        <option value="1">In the past day</option>
+        <option value="7">In the past week</option>
+        <option value="31">In the past month</option>
+        <option value="183">In the past 6 months</option>
+        <option value="365">In the past year</option>
+      </select>
+    </label>
+  </section>
+
+  <section>
+    <h2>All of YouTube</h2>
+    <label class="row" title="No animations, video previews or hover loading">
+      <span>Speed mode</span>
+      <input type="checkbox" id="speedMode">
+    </label>
+    <label class="row">
+      <span>Hide Shorts</span>
+      <input type="checkbox" id="hideShorts">
+    </label>
+    <label class="row">
+      <span>Calm ALL-CAPS titles</span>
+      <input type="checkbox" id="calmTitles">
+    </label>
+  </section>
+
+  <section>
+    <h2>Peek player</h2>
+    <label class="row">
+      <span>Click a video to peek</span>
+      <input type="checkbox" id="zoom">
+    </label>
+    <label class="row">
+      <span id="hoverPreload-label">Load videos on hover (uses more data)</span>
+      <input type="checkbox" id="hoverPreload">
+    </label>
+  </section>
+
+  <script src="settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

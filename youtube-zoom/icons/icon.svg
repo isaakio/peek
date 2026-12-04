@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Peek: a video window popping out of another. Used for 48px and 128px. -->
+  <defs>
+    <linearGradient id="back" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff9a4d"/>
+      <stop offset="1" stop-color="#e2366f"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#back)"/>
+  <rect x="18" y="41" width="70" height="55" rx="11" fill="#ffffff" opacity="0.45"/>
+  <rect x="37" y="27" width="74" height="60" rx="13" fill="#ffffff"/>
+  <path d="M65 44v26l23-13Z" fill="#e2366f" stroke="#e2366f" stroke-width="6" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,23 @@
+/* Hide Shorts everywhere they are offered. A Shorts link you open directly
+   still plays. */
+
+/* Sidebar links and the tab on channel pages. */
+html[data-ytz-no-shorts] ytd-guide-entry-renderer:has(a[title="Shorts"]),
+html[data-ytz-no-shorts] ytd-mini-guide-entry-renderer:has(a[title="Shorts"]),
+html[data-ytz-no-shorts] ytd-mini-guide-entry-renderer[aria-label="Shorts"],
+html[data-ytz-no-shorts] yt-tab-shape[tab-title="Shorts"],
+
+/* Shelves of Shorts. */
+html[data-ytz-no-shorts] ytd-rich-shelf-renderer[is-shorts],
+html[data-ytz-no-shorts] ytd-rich-section-renderer:has(a[href^="/shorts/"]),
+html[data-ytz-no-shorts] ytd-reel-shelf-renderer,
+html[data-ytz-no-shorts] grid-shelf-view-model:has(a[href^="/shorts/"]),
+
+/* Single Shorts mixed in with other videos. */
+html[data-ytz-no-shorts] ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+html[data-ytz-no-shorts] ytd-video-renderer:has(a[href^="/shorts/"]),
+html[data-ytz-no-shorts] ytd-grid-video-renderer:has(a[href^="/shorts/"]),
+html[data-ytz-no-shorts] ytd-compact-video-renderer:has(a[href^="/shorts/"]),
+html[data-ytz-no-shorts] yt-lockup-view-model:has(a[href^="/shorts/"]) {
+  display: none !important;
+}

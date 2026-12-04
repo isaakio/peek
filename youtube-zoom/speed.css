@@ -1,0 +1,27 @@
+/* Speed mode. Durations are tiny rather than zero, so that code waiting for an
+   animation to finish still hears that it has. */
+html[data-ytz-speed] {
+  scroll-behavior: auto !important;
+}
+
+html[data-ytz-speed] *,
+html[data-ytz-speed] *::before,
+html[data-ytz-speed] *::after {
+  transition-duration: 0.001ms !important;
+  transition-delay: 0s !important;
+}
+
+/* Loading spinners keep turning, so you can tell something is loading. */
+html[data-ytz-speed] *:not([class*="spinner" i], [class*="spinner" i] *, tp-yt-paper-spinner *, tp-yt-paper-spinner-lite *),
+html[data-ytz-speed] *:not([class*="spinner" i], [class*="spinner" i] *, tp-yt-paper-spinner *, tp-yt-paper-spinner-lite *)::before,
+html[data-ytz-speed] *:not([class*="spinner" i], [class*="spinner" i] *, tp-yt-paper-spinner *, tp-yt-paper-spinner-lite *)::after {
+  animation-delay: 0s !important;
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+/* Hover previews and moving thumbnails. */
+html[data-ytz-speed] ytd-video-preview,
+html[data-ytz-speed] ytd-moving-thumbnail-renderer {
+  display: none !important;
+}

@@ -1,0 +1,201 @@
+/* Your chosen number of videos per row. YouTube sets these on the grid itself,
+   so overriding them needs !important. */
+html[data-ytz-columns] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer {
+  --ytd-rich-grid-items-per-row: var(--ytz-columns) !important;
+  --ytd-rich-grid-item-min-width: 0px !important;
+}
+
+/* YouTube marks which videos start a row using its own column count, so give
+   every video the same spacing instead. */
+html[data-ytz-columns] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #contents > ytd-rich-item-renderer,
+html[data-ytz-filtering] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #contents > ytd-rich-item-renderer {
+  margin-right: calc(var(--ytd-rich-grid-item-margin, 16px) / 2) !important;
+  margin-left: calc(var(--ytd-rich-grid-item-margin, 16px) / 2) !important;
+}
+
+/* Extra space beside the home page videos. Only the video area moves, so the
+   sidebar and top bar stay put. YouTube's own margin here is 16px. */
+html[data-ytz-sides] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #contents {
+  box-sizing: border-box !important;
+  width: calc(100% - 32px - 2 * var(--ytz-side-space)) !important;
+  margin-right: calc(16px + var(--ytz-side-space)) !important;
+  margin-left: calc(16px + var(--ytz-side-space)) !important;
+}
+
+/* Let thumbnails shrink to fit, so the number per row stays the same. */
+html[data-ytz-sides] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer {
+  --ytd-rich-grid-item-min-width: 0px !important;
+}
+
+/* Save memory on long pages: the browser skips drawing videos that are well off
+   screen, and remembers their size so scrolling doesn't jump. */
+ytd-video-renderer,
+ytd-rich-item-renderer,
+#related yt-lockup-view-model {
+  content-visibility: auto;
+}
+
+ytd-video-renderer {
+  contain-intrinsic-size: auto 296px;
+}
+
+ytd-rich-item-renderer {
+  contain-intrinsic-block-size: auto 320px;
+}
+
+#related yt-lockup-view-model {
+  contain-intrinsic-block-size: auto 100px;
+}
+
+/* The zoom window on the normal YouTube page. */
+html.ytz-lock {
+  overflow: hidden !important;
+}
+
+#ytz-root {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+}
+
+#ytz-root .ytz-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(6px);
+}
+
+html[data-ytz-speed] #ytz-root .ytz-backdrop {
+  backdrop-filter: none;
+}
+
+/* page.js sets the position and size to suit the video's shape. */
+#ytz-root .ytz-box {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px #3f3f3f;
+  background: #0f0f0f;
+  transform-origin: 0 0;
+}
+
+#ytz-root iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+}
+
+#ytz-root .ytz-ready iframe {
+  opacity: 1;
+}
+
+#ytz-root .ytz-poster {
+  position: absolute;
+  left: 0;
+  display: grid;
+  place-items: center;
+  background-color: #000;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  pointer-events: none;
+  transition: opacity 0.25s, visibility 0.25s;
+}
+
+#ytz-root .ytz-playing .ytz-poster {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* A ring that appears only if loading takes more than a moment. */
+#ytz-root .ytz-spinner {
+  width: 44px;
+  height: 44px;
+  border: 4px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.8));
+  opacity: 0;
+  animation:
+    ytz-turn 0.9s linear infinite,
+    ytz-appear 0.2s 0.6s forwards;
+}
+
+@keyframes ytz-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ytz-appear {
+  to {
+    opacity: 1;
+  }
+}
+
+#ytz-root[data-mode="full"] .ytz-box {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#ytz-root[data-mode="mini"] {
+  pointer-events: none;
+}
+
+#ytz-root[data-mode="mini"] .ytz-backdrop {
+  display: none;
+}
+
+#ytz-root[data-mode="mini"] .ytz-box {
+  pointer-events: auto;
+}
+
+#ytz-root[data-mode="preload"],
+#ytz-root[data-mode="hidden"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Expand and close buttons: shown on the mini player and while loading. */
+#ytz-root .ytz-mini-controls {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 4px;
+}
+
+#ytz-root .ytz-mini-controls button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  cursor: pointer;
+}
+
+#ytz-root .ytz-mini-controls svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#ytz-root[data-mode="window"] .ytz-ready .ytz-mini-controls,
+#ytz-root[data-mode="full"] .ytz-ready .ytz-mini-controls {
+  display: none;
+}
+
+#ytz-root:not([data-mode="mini"]) .ytz-mini-controls button:first-child {
+  display: none;
+}
