@@ -2,6 +2,10 @@
 
 Peek at a YouTube video without leaving the page.
 
+![Demo: opening a video in Peek, using its tools and side panels, the mini player and home page settings](demo/peek-demo.gif)
+
+<sub>Sample video: Bowie Unleashed, Blender Studio on YouTube.</sub>
+
 Peek is a browser extension for desktop YouTube, built for Brave. Click a video and it opens in a pop-up player over the page you're on.
 
 ## Features
