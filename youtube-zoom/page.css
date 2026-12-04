@@ -102,12 +102,14 @@ html[data-ytz-speed] #ytz-root .ytz-backdrop {
   background-repeat: no-repeat;
   background-size: cover;
   pointer-events: none;
-  transition: opacity 0.25s, visibility 0.25s;
 }
 
+/* The fade belongs here only. On the rule above it would also delay hiding a
+   preload window, flashing a black box over the page. */
 #ytz-root .ytz-playing .ytz-poster {
   visibility: hidden;
   opacity: 0;
+  transition: opacity 0.25s, visibility 0.25s;
 }
 
 /* A ring that appears only if loading takes more than a moment. */

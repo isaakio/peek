@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Peek",
-  "version": "1.10.1",
+  "version": "1.10.2",
   "description": "Click a YouTube video to peek at it without leaving the page, and tidy up the rest of YouTube.",
   "permissions": ["storage"],
   "icons": {

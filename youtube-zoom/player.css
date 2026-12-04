@@ -42,6 +42,12 @@ html.ytz ytd-popup-container {
   visibility: visible;
 }
 
+/* YouTube's grey placeholders sit outside its app, so hide them separately. */
+html.ytz #watch-page-skeleton,
+html.ytz #home-page-skeleton {
+  display: none !important;
+}
+
 /* Save memory: don't draw what can't be seen. Comments and recommended videos
    load only when their panel is opened, and the glow behind the video is off. */
 html.ytz:not([data-ytz-panel="comments"]) ytd-comments#comments,

@@ -21,12 +21,34 @@
   const held = () => window.frameElement?.dataset.hold === '1';
   let loadedAhead = held();
 
+  // True once YouTube has built its page and the player fills our video area.
+  // Before that, the frame shows loading placeholders and an undersized video.
+  function laidOut() {
+    const movie = document.querySelector('ytd-watch-flexy #ytd-player #movie_player');
+    const title = document.querySelector('ytd-watch-metadata h1')?.textContent.trim();
+    if (!movie || !title) return false;
+    const picture = movie.querySelector('video');
+    return (
+      movie.getBoundingClientRect().width >= window.innerWidth - 2 &&
+      picture?.getBoundingClientRect().width >= window.innerWidth - 2
+    );
+  }
+
   // Tell the page when the picture starts moving, so it can drop the thumbnail.
+  // If the layout never settles, give up waiting rather than stay covered.
+  function announcePlaying(waited = 0) {
+    if (!laidOut() && waited < 6000) {
+      setTimeout(announcePlaying, 50, waited + 50);
+      return;
+    }
+    send('playing');
+  }
+
   window.addEventListener(
     'playing',
     (event) => {
       if (held() || !event.target.matches?.('#movie_player video')) return;
-      send('playing');
+      announcePlaying();
       if (loadedAhead) {
         loadedAhead = false;
         setTimeout(reloadCaptions, 500);
@@ -426,12 +448,18 @@
 
   // ---------- Start-up ----------
 
-  // Show the player as soon as there is a picture. Videos that can't play
-  // (private, age-restricted) are shown after a short wait so the reason is visible.
+  // Show the player once there is a picture in a finished layout. Videos that
+  // can't play (private, age-restricted) are shown after a wait so the reason is
+  // visible.
   function checkReady() {
     if (!player()) return;
     playerSeenAt ||= Date.now();
-    if (!(video()?.readyState >= 2) && Date.now() - playerSeenAt < 4000) return;
+    const good = video()?.readyState >= 2 && laidOut();
+    if (!good) {
+      // YouTube sizes the video when it hears of a resize.
+      if (video()?.readyState >= 2) window.dispatchEvent(new Event('resize'));
+      if (Date.now() - playerSeenAt < 6000) return;
+    }
     ready = true;
     sendShape();
     send('ready');
