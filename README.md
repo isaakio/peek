@@ -13,7 +13,7 @@ Peek is a browser extension for desktop YouTube, built for Brave. Click a video 
 **Peek player**
 - Opens on click, sized to the video's shape
 - Mini player, floating window and full size
-- Playback speed and volume boost sliders
+- Playback speed, volume boost and brightness sliders
 - Screenshots and link copying
 - Description, comments, searchable transcript and recommendations in a side panel
 

@@ -14,6 +14,7 @@
   let ready = false;
   let toastTimer;
   let speedSlider;
+  let brightSlider;
   let playerSeenAt = 0;
   let sentShape = '';
 
@@ -105,6 +106,18 @@
     ui.full = button('expand', 'Full size', () => send('toggle-full'), { showLabel: true });
     ui.boost = button('boost', 'Volume boost', () => boostSlider.toggle(), { showLabel: true });
     const boostSlider = Boost.build({ button: ui.boost, videoGetter: video, onError: toast });
+    ui.bright = button('brightness', 'Brightness', () => brightSlider.toggle(), { showLabel: true });
+    brightSlider = Slider.create({
+      button: ui.bright,
+      title: 'Brightness',
+      min: 25,
+      max: 200,
+      step: 5,
+      value: 100,
+      format: (percent) => `${percent}%`,
+      onInput: setBrightness,
+      presets: [50, 100, 150],
+    });
     top.append(
       group(
         button('mini', 'Mini player', () => send('mini'), { showLabel: true }),
@@ -112,6 +125,7 @@
         button('camera', 'Screenshot', screenshot, { showLabel: true }),
         ui.speed,
         ui.boost,
+        ui.bright,
         ui.full,
         button('link', 'Copy link', copyLink, { showLabel: true }),
       ),
@@ -171,6 +185,7 @@
       Transcript.build(video),
       speedSlider.element,
       boostSlider.element,
+      brightSlider.element,
       ui.toast,
     );
   }
@@ -230,6 +245,15 @@
   }
 
   // ---------- Top bar actions ----------
+
+  // Dims or brightens the picture with a CSS filter (see player.css). The filter
+  // is only applied while the slider is away from 100%, which keeps playback cheap.
+  function setBrightness(percent) {
+    root.style.setProperty('--ytz-brightness', String(percent / 100));
+    root.toggleAttribute('data-ytz-bright', percent !== 100);
+    ui.bright.setAttribute('aria-pressed', String(percent !== 100));
+    ui.bright.querySelector('span').textContent = percent !== 100 ? `${percent}%` : 'Brightness';
+  }
 
   function setSpeed(speed) {
     const v = video();

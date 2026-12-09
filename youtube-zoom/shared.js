@@ -17,6 +17,8 @@ globalThis.YTZ = (() => {
     list: 'M3 6h12M3 12h12M3 18h8M16 14l5 3.500l-5 3.500z',
     transcript: 'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5',
     boost: 'M4 9v6h4l5 4V5L8 9zM17 9v6M14.500 12h5',
+    brightness:
+      'M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400',
   };
 
   function icon(name) {

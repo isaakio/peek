@@ -86,6 +86,10 @@ html.ytz #movie_player .html5-video-container {
   height: 100%;
 }
 
+html.ytz[data-ytz-bright] #movie_player video.html5-main-video {
+  filter: brightness(var(--ytz-brightness, 1));
+}
+
 html.ytz #movie_player video.html5-main-video {
   top: 0 !important;
   left: 0 !important;
@@ -441,7 +445,7 @@ html.ytz .ytz-button svg {
 }
 
 /* Narrow windows: icons only on top (the speed and boost numbers stay). */
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   html.ytz #ytz-top .ytz-button:not(.ytz-number) span {
     display: none;
   }
