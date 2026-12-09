@@ -20,6 +20,7 @@ Peek is a browser extension for desktop YouTube, built for Brave. Click a video 
 **Home page**
 - Choose how many videos show per row, and how much space sits at the sides
 - Filter by video length and upload date
+- Limit how many videos show from one channel, on the home page and in recommendations
 
 **All of YouTube**
 - Hide Shorts
@@ -43,6 +44,25 @@ Use **Ctrl+click** or middle-click to open a video the usual way.
 Peek has no analytics or tracking, and no server of its own. It runs only on `www.youtube.com`, loads thumbnails from `i.ytimg.com`, and saves your settings in your browser.
 
 With **Load videos on hover** on, resting the mouse on a video starts loading it from YouTube before you click.
+
+## Project layout
+
+```
+youtube-zoom/            the extension; load this folder in Brave
+  manifest.json
+  icons/                 toolbar and store icons (icon.svg is the source)
+  src/
+    shared/              helpers and the settings every part uses
+    features/            changes to YouTube pages: filters, channel limit,
+                         Shorts, titles, Speed mode
+    page/                the pop-up window that opens over YouTube
+    player/              what runs inside that window: toolbar, sliders,
+                         transcript, volume boost
+    popup/               the settings window behind the toolbar icon
+demo/                    the demo GIF used above
+```
+
+Each script adds one named object, such as `YTZSlider`, that the others use, so the order of the scripts in `manifest.json` matters.
 
 ## Built with
 

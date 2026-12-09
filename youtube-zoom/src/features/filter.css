@@ -1,5 +1,8 @@
-/* Videos hidden by the home page filters (see filter.js). */
-html[data-ytz-filtering] ytd-browse[page-subtype="home"] ytd-rich-item-renderer[data-ytz-filtered] {
+/* Videos hidden by the home page filters and the per-channel limit (filter.js),
+   and by the per-channel limit on recommendations (cap.js). */
+html[data-ytz-filtering] ytd-browse[page-subtype="home"] ytd-rich-item-renderer[data-ytz-filtered],
+html[data-ytz-filtering] ytd-browse[page-subtype="home"] ytd-rich-item-renderer[data-ytz-capped],
+#related [data-ytz-capped] {
   display: none !important;
 }
 

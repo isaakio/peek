@@ -57,12 +57,11 @@ globalThis.YTZTranscript = (() => {
     });
   }
 
-  async function fetchLines() {
-    ui.status.textContent = 'Loading transcript…';
-    ui.search.disabled = true;
-    ui.list.replaceChildren();
-    lines = [];
-
+  /**
+   * Opens YouTube's own transcript panel (hidden) and waits for its lines.
+   * Returns the lines, and whether the panel was opened.
+   */
+  async function waitForLines() {
     let opened = false;
     let found = [];
     for (let waited = 0; waited < 15000; waited += 500) {
@@ -81,7 +80,31 @@ globalThis.YTZTranscript = (() => {
       }
       await wait(500);
     }
+    return { found, opened };
+  }
 
+  /** One clickable row for a line; clicking jumps the video to that moment. */
+  function makeLine(line) {
+    const button = element('button', 'ytz-line');
+    button.type = 'button';
+    const words = element('span');
+    button.append(element('span', 'ytz-line-time', line.time), words);
+    button.addEventListener('click', () => {
+      const video = getVideo();
+      if (!video) return;
+      video.currentTime = line.seconds;
+      video.play().catch(() => {});
+    });
+    return { ...line, button, words };
+  }
+
+  async function fetchLines() {
+    ui.status.textContent = 'Loading transcript…';
+    ui.search.disabled = true;
+    ui.list.replaceChildren();
+    lines = [];
+
+    const { found, opened } = await waitForLines();
     failed = !found.length;
     if (failed) {
       ui.status.textContent = opened
@@ -90,19 +113,7 @@ globalThis.YTZTranscript = (() => {
       return;
     }
 
-    lines = found.map((line) => {
-      const button = element('button', 'ytz-line');
-      button.type = 'button';
-      const words = element('span', 'ytz-line-text');
-      button.append(element('span', 'ytz-line-time', line.time), words);
-      button.addEventListener('click', () => {
-        const video = getVideo();
-        if (!video) return;
-        video.currentTime = line.seconds;
-        video.play().catch(() => {});
-      });
-      return { ...line, button, words };
-    });
+    lines = found.map(makeLine);
     ui.list.replaceChildren(...lines.map((line) => line.button));
     ui.search.disabled = false;
     filter();

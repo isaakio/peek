@@ -75,8 +75,22 @@ globalThis.YTZ = (() => {
     return null;
   }
 
+  /**
+   * The channel a video card belongs to, as lower-case text, or null if the
+   * card doesn't name one (ads, Shorts, mixes). Works on YouTube's old and new cards.
+   */
+  function channelOf(card) {
+    const name =
+      card.querySelector('ytd-channel-name #text, ytd-channel-name a')?.textContent ??
+      card.querySelector('yt-content-metadata-view-model .ytContentMetadataViewModelMetadataText')
+        ?.textContent;
+    const text = name?.replace(/\s+/g, ' ').trim().toLowerCase();
+    // A view count where the name should be means this card has no channel.
+    return text && !/^\d[\d.,]*\s?[kmb]?(\s|$)/.test(text) ? text : null;
+  }
+
   const isPlainClick = (e) =>
     e.isTrusted && e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey;
 
-  return { FRAME_NAME, button, icon, parseVideo, clickedLink, isPlainClick };
+  return { FRAME_NAME, button, icon, parseVideo, clickedLink, channelOf, isPlainClick };
 })();

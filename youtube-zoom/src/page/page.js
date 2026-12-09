@@ -6,7 +6,6 @@
   const Motion = globalThis.YTZMotion;
   const HOVER_PRELOAD_MS = 450; // rest on a video this long and it starts loading
   const PRELOAD_KEEP_MS = 12000; // an unused preload is thrown away after this
-  const SMALL_MEMORY_GB = 4; // computers with this much or less never preload
   const DOUBLE_CLICK_MS = 450; // a second click this soon doesn't close the window
   const POSTER_LIMIT_MS = 2500; // longest the thumbnail covers a loaded video
 
@@ -99,7 +98,6 @@
     if (!settings.zoom || settings.speedMode || onVideoPage()) return;
     if (zoom) return; // one video page at a time, to save memory
     if (document.hidden || navigator.connection?.saveData) return;
-    if (navigator.deviceMemory <= SMALL_MEMORY_GB) return;
     if (spare?.id === video.id) return;
     discardSpare();
     spare = createPlayer(video, { hold: true });
@@ -336,59 +334,67 @@
     };
   }
 
-  function layout(win) {
-    if (win.mode === 'hidden') return;
-    const { box, poster } = win;
-    let panelWidth = 0;
-    let area = { top: 0, right: 0, bottom: 0 }; // where the video sits in the window
+  // Each shape works out where the window goes (`box`), where the video sits in
+  // it (`area`, as space left over for the bars and panel), and the side panel's width.
 
-    if (win.mode === 'mini') {
-      const width = Math.round(Math.min(SIZE.miniWidth, SIZE.miniMaxHeight * win.aspect));
-      Object.assign(box.style, {
+  function miniShape(win) {
+    const width = Math.round(Math.min(SIZE.miniWidth, SIZE.miniMaxHeight * win.aspect));
+    return {
+      box: {
         left: 'auto',
         top: 'auto',
         right: '24px',
         bottom: '24px',
         width: `${width}px`,
         height: `${Math.round(width / win.aspect)}px`,
-      });
-    } else if (win.mode === 'full') {
-      const { clientWidth } = document.documentElement;
-      panelWidth = Math.round(Math.min(SIZE.panel, clientWidth * 0.42));
-      area = {
+      },
+      area: { top: 0, right: 0, bottom: 0 },
+      panelWidth: 0,
+    };
+  }
+
+  function fullShape(win) {
+    const { clientWidth } = document.documentElement;
+    const panelWidth = Math.round(Math.min(SIZE.panel, clientWidth * 0.42));
+    return {
+      box: { left: '0', top: '0', right: 'auto', bottom: 'auto', width: '100%', height: '100%' },
+      area: {
         top: SIZE.top,
         right: win.panelOpen ? panelWidth : 0,
         bottom: clientWidth < SIZE.narrowBelow ? SIZE.narrowBottom : SIZE.bottom,
-      };
-      Object.assign(box.style, {
-        left: '0',
-        top: '0',
-        right: 'auto',
-        bottom: 'auto',
-        width: '100%',
-        height: '100%',
-      });
-    } else {
-      const fit = fitWindow(win.aspect, win.panelOpen);
-      panelWidth = fit.panel || Math.round(Math.min(SIZE.panel, fit.width * 0.42));
-      area = { top: SIZE.top, right: fit.panel, bottom: fit.bottom };
-      Object.assign(box.style, {
+      },
+      panelWidth,
+    };
+  }
+
+  function windowShape(win) {
+    const fit = fitWindow(win.aspect, win.panelOpen);
+    return {
+      box: {
         left: `${fit.left}px`,
         top: `${fit.top}px`,
         right: 'auto',
         bottom: 'auto',
         width: `${fit.width}px`,
         height: `${fit.height}px`,
-      });
-    }
+      },
+      area: { top: SIZE.top, right: fit.panel, bottom: fit.bottom },
+      panelWidth: fit.panel || Math.round(Math.min(SIZE.panel, fit.width * 0.42)),
+    };
+  }
 
-    win.area = area;
-    Object.assign(poster.style, {
-      top: `${area.top}px`,
-      right: `${area.right}px`,
-      bottom: `${area.bottom}px`,
+  function layout(win) {
+    if (win.mode === 'hidden') return;
+    const shape = { mini: miniShape, full: fullShape }[win.mode]?.(win) ?? windowShape(win);
+
+    win.area = shape.area;
+    Object.assign(win.box.style, shape.box);
+    Object.assign(win.poster.style, {
+      top: `${shape.area.top}px`,
+      right: `${shape.area.right}px`,
+      bottom: `${shape.area.bottom}px`,
     });
-    send(win, { type: 'layout', mode: win.mode, panelWidth });
+    send(win, { type: 'layout', mode: win.mode, panelWidth: shape.panelWidth });
   }
 
   function close({ animate = true } = {}) {

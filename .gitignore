@@ -1,0 +1,12 @@
+# Computer clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# Editors
+.vscode/
+.idea/
+
+# Demo videos are large; attach them on github.com instead. The GIF is kept.
+demo/*.mp4

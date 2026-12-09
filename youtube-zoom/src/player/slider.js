@@ -9,49 +9,53 @@ globalThis.YTZSlider = (() => {
     return el;
   }
 
-  function create({ button, title, min, max, step, value, format, onInput, presets = [] }) {
-    const root = element('div', 'ytz-slider');
-    root.hidden = true;
-    root.setAttribute('role', 'group');
-    root.setAttribute('aria-label', title);
-
-    const head = element('div', 'ytz-slider-head');
-    const output = element('output');
-    head.append(element('span', '', title), output);
-
+  /** The range input. Its arrow keys must not skip through the video as well. */
+  function makeInput({ title, min, max, step }, onChange) {
     const input = element('input');
     input.type = 'range';
     input.min = String(min);
     input.max = String(max);
     input.step = String(step);
     input.setAttribute('aria-label', title);
-    input.addEventListener('input', () => {
-      show(Number(input.value));
-      onInput(Number(input.value));
-    });
-    // Arrow keys move the slider instead of skipping through the video.
+    input.addEventListener('input', () => onChange(Number(input.value)));
     for (const type of ['keydown', 'keyup', 'keypress']) {
       input.addEventListener(type, (event) => {
         if (event.key !== 'Escape') event.stopPropagation();
       });
     }
-    root.append(head, input);
+    return input;
+  }
 
-    // Quick choices under the slider.
+  /** Quick choices under the slider. Returns the row and each choice with its value. */
+  function makePresets(presets, format, onChoose) {
     const choices = presets.map((preset) => {
       const choice = element('button', '', format(preset));
       choice.type = 'button';
-      choice.addEventListener('click', () => {
-        show(preset);
-        onInput(preset);
-      });
+      choice.addEventListener('click', () => onChoose(preset));
       return { preset, choice };
     });
-    if (choices.length) {
-      const row = element('div', 'ytz-slider-presets');
-      row.append(...choices.map(({ choice }) => choice));
-      root.append(row);
-    }
+    const row = element('div', 'ytz-slider-presets');
+    row.append(...choices.map(({ choice }) => choice));
+    return { row, choices };
+  }
+
+  /** Centres the slider under its button, keeping it inside the window. */
+  function place(root, button) {
+    const { left, width } = button.getBoundingClientRect();
+    const centred = left + width / 2 - root.offsetWidth / 2;
+    const furthest = window.innerWidth - root.offsetWidth - 8;
+    root.style.left = `${Math.max(8, Math.min(centred, furthest))}px`;
+  }
+
+  function create({ button, title, min, max, step, value, format, onInput, presets = [] }) {
+    const root = element('div', 'ytz-slider');
+    root.hidden = true;
+    root.setAttribute('role', 'group');
+    root.setAttribute('aria-label', title);
+
+    const output = element('output');
+    const head = element('div', 'ytz-slider-head');
+    head.append(element('span', '', title), output);
 
     /** Updates the reading to match a value, without reporting a change. */
     function show(next) {
@@ -64,15 +68,20 @@ globalThis.YTZSlider = (() => {
       }
     }
 
+    const change = (next) => {
+      show(next);
+      onInput(next);
+    };
+    const input = makeInput({ title, min, max, step }, change);
+    const { row, choices } = makePresets(presets, format, change);
+    root.append(head, input);
+    if (choices.length) root.append(row);
+
     function open() {
       all.forEach((other) => other.close());
       root.hidden = false;
       button.setAttribute('aria-expanded', 'true');
-      // Centre it under the button, keeping it inside the window.
-      const { left, width } = button.getBoundingClientRect();
-      const centred = left + width / 2 - root.offsetWidth / 2;
-      const furthest = window.innerWidth - root.offsetWidth - 8;
-      root.style.left = `${Math.max(8, Math.min(centred, furthest))}px`;
+      place(root, button);
       input.focus();
     }
 

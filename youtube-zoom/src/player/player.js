@@ -9,14 +9,25 @@
   const Slider = globalThis.YTZSlider;
   const Transcript = globalThis.YTZTranscript;
   const Boost = globalThis.YTZBoost;
-  const ui = {};
+
+  const ui = {}; // the elements this script adds to the page
+  let speedSlider;
+  let boostSlider;
+  let brightSlider;
   let panel = null; // 'description', 'comments', 'transcript' or 'recommended'
   let ready = false;
   let toastTimer;
-  let speedSlider;
-  let brightSlider;
   let playerSeenAt = 0;
   let sentShape = '';
+
+  // Short names for things this script reaches for often.
+  const send = (type, data) => window.parent.postMessage({ ytz: { type, ...data } }, location.origin);
+  const $ = (selector) => document.querySelector(selector);
+  const player = () => $('#movie_player');
+  const video = () => $('#movie_player video');
+  const videoId = () => new URLSearchParams(location.search).get('v');
+  const likeButton = () => $('ytd-watch-metadata like-button-view-model button');
+  const dislikeButton = () => $('ytd-watch-metadata dislike-button-view-model button');
 
   // True while the page is loading this video ahead of time (see hold.js).
   const held = () => window.frameElement?.dataset.hold === '1';
@@ -69,14 +80,6 @@
     }, 150);
   }
 
-  const send = (type, data) => window.parent.postMessage({ ytz: { type, ...data } }, location.origin);
-  const $ = (selector) => document.querySelector(selector);
-  const player = () => $('#movie_player');
-  const video = () => $('#movie_player video');
-  const videoId = () => new URLSearchParams(location.search).get('v');
-  const likeButton = () => $('ytd-watch-metadata like-button-view-model button');
-  const dislikeButton = () => $('ytd-watch-metadata dislike-button-view-model button');
-
   // ---------- Interface ----------
 
   function group(...children) {
@@ -86,38 +89,22 @@
     return el;
   }
 
-  function build() {
-    const top = document.createElement('div');
-    top.id = 'ytz-top';
+  function div(id, className) {
+    const el = document.createElement('div');
+    if (id) el.id = id;
+    if (className) el.className = className;
+    return el;
+  }
 
+  /** The tools along the top: speed, boost and brightness open sliders (see buildSliders). */
+  function buildTopBar() {
     ui.speed = button('speed', 'Playback speed', () => speedSlider.toggle(), { showLabel: true });
     ui.speed.classList.add('ytz-number'); // its number shows even in narrow windows
-    speedSlider = Slider.create({
-      button: ui.speed,
-      title: 'Playback speed',
-      min: 0.25,
-      max: 3,
-      step: 0.05,
-      value: 1,
-      format: (speed) => `${Number(speed.toFixed(2))}x`,
-      onInput: setSpeed,
-      presets: [1, 1.25, 1.5, 2],
-    });
-    ui.full = button('expand', 'Full size', () => send('toggle-full'), { showLabel: true });
     ui.boost = button('boost', 'Volume boost', () => boostSlider.toggle(), { showLabel: true });
-    const boostSlider = Boost.build({ button: ui.boost, videoGetter: video, onError: toast });
     ui.bright = button('brightness', 'Brightness', () => brightSlider.toggle(), { showLabel: true });
-    brightSlider = Slider.create({
-      button: ui.bright,
-      title: 'Brightness',
-      min: 25,
-      max: 200,
-      step: 5,
-      value: 100,
-      format: (percent) => `${percent}%`,
-      onInput: setBrightness,
-      presets: [50, 100, 150],
-    });
+    ui.full = button('expand', 'Full size', () => send('toggle-full'), { showLabel: true });
+
+    const top = div('ytz-top');
     top.append(
       group(
         button('mini', 'Mini player', () => send('mini'), { showLabel: true }),
@@ -131,21 +118,46 @@
       ),
       button('close', 'Close', () => send('close')),
     );
+    return top;
+  }
 
-    const bottom = document.createElement('div');
-    bottom.id = 'ytz-bottom';
+  /** The sliders that drop down from the top bar's buttons. */
+  function buildSliders() {
+    speedSlider = Slider.create({
+      button: ui.speed,
+      title: 'Playback speed',
+      min: 0.25,
+      max: 3,
+      step: 0.05,
+      value: 1,
+      format: (speed) => `${Number(speed.toFixed(2))}x`,
+      onInput: setSpeed,
+      presets: [1, 1.25, 1.5, 2],
+    });
+    boostSlider = Boost.build({ button: ui.boost, videoGetter: video, onError: toast });
+    brightSlider = Slider.create({
+      button: ui.bright,
+      title: 'Brightness',
+      min: 25,
+      max: 200,
+      step: 5,
+      value: 100,
+      format: (percent) => `${percent}%`,
+      onInput: setBrightness,
+      presets: [50, 100, 150],
+    });
+  }
 
-    ui.title = document.createElement('div');
-    ui.title.className = 'ytz-title';
+  /** Channel picture, title, channel name, views and date: the bottom left. */
+  function buildAbout() {
+    ui.title = div(null, 'ytz-title');
     ui.channel = document.createElement('a');
     ui.channel.className = 'ytz-channel';
     ui.stats = document.createElement('span');
     ui.stats.className = 'ytz-stats';
-    const meta = document.createElement('div');
-    meta.className = 'ytz-meta';
+    const meta = div(null, 'ytz-meta');
     meta.append(ui.channel, ui.stats);
-    const info = document.createElement('div');
-    info.className = 'ytz-info';
+    const info = div(null, 'ytz-info');
     info.append(ui.title, meta);
 
     // The channel's picture, which also links to the channel.
@@ -154,10 +166,14 @@
     ui.avatar.tabIndex = -1; // the channel name beside it is the keyboard link
     ui.avatar.hidden = true;
     ui.avatar.append(document.createElement('img'));
-    const about = document.createElement('div');
-    about.className = 'ytz-about';
-    about.append(ui.avatar, info);
 
+    const about = div(null, 'ytz-about');
+    about.append(ui.avatar, info);
+    return about;
+  }
+
+  /** Details on the left; like and dislike, then the four side panels, on the right. */
+  function buildBottomBar() {
     ui.like = button('like', 'Like', () => likeButton()?.click());
     ui.likeCount = document.createElement('span');
     ui.like.append(ui.likeCount);
@@ -173,10 +189,17 @@
     };
     Object.values(ui.tabs).forEach((tab) => tab.setAttribute('aria-pressed', 'false'));
 
-    bottom.append(about, group(ui.like, ui.dislike), group(...Object.values(ui.tabs)));
+    const bottom = div('ytz-bottom');
+    bottom.append(buildAbout(), group(ui.like, ui.dislike), group(...Object.values(ui.tabs)));
+    return bottom;
+  }
 
-    ui.toast = document.createElement('div');
-    ui.toast.id = 'ytz-toast';
+  function build() {
+    const top = buildTopBar();
+    buildSliders();
+    const bottom = buildBottomBar();
+
+    ui.toast = div('ytz-toast');
     ui.toast.setAttribute('role', 'status');
 
     document.body.append(

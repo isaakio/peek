@@ -1,4 +1,5 @@
-// Hides home page videos that don't match your length and upload date filters.
+// Hides home page videos that don't match your length and upload date filters,
+// and any beyond your limit of videos per channel.
 (() => {
   if (window !== window.top) return;
 
@@ -10,6 +11,7 @@
 
   const filtering = () =>
     Boolean(settings.homeMinMinutes || settings.homeMaxMinutes || settings.homeMaxAgeDays);
+  // (maxPerChannel is handled in apply() below.)
 
   /** The length in minutes, "live", or null if the card doesn't say. */
   function length(card) {
@@ -54,15 +56,27 @@
   function apply() {
     if (!settings) return;
     const html = document.documentElement;
-    const on = filtering();
-    html.toggleAttribute('data-ytz-filtering', on);
+    const filters = filtering();
+    const limit = settings.maxPerChannel;
+    html.toggleAttribute('data-ytz-filtering', filters || limit > 0);
     let hiddenInARow = 0;
+    const shown = new Map(); // channel -> videos kept so far
 
     const home = 'ytd-browse[page-subtype="home"]';
     for (const card of document.querySelectorAll(`${home} ytd-rich-item-renderer`)) {
-      const hide = on && unwanted(card);
-      card.toggleAttribute('data-ytz-filtered', hide);
-      hiddenInARow = hide ? hiddenInARow + 1 : 0;
+      const filtered = filters && unwanted(card);
+      card.toggleAttribute('data-ytz-filtered', filtered);
+
+      // Videos are kept in the order YouTube lists them, so the best ones stay.
+      let capped = false;
+      const channel = !filtered && limit > 0 ? globalThis.YTZ.channelOf(card) : null;
+      if (channel) {
+        const count = (shown.get(channel) ?? 0) + 1;
+        shown.set(channel, count);
+        capped = count > limit;
+      }
+      card.toggleAttribute('data-ytz-capped', capped);
+      hiddenInARow = filtered || capped ? hiddenInARow + 1 : 0;
     }
     html.toggleAttribute('data-ytz-filter-stopped', hiddenInARow >= GIVE_UP_AFTER);
   }

@@ -20,7 +20,7 @@
   $('speedMode').addEventListener('change', showSpeedMode);
   showSpeedMode();
 
-  for (const id of ['columns', 'homeMaxAgeDays']) {
+  for (const id of ['columns', 'homeMaxAgeDays', 'maxPerChannel']) {
     $(id).value = String(settings[id]);
     $(id).addEventListener('change', () => Settings.save({ [id]: Number($(id).value) }));
   }
