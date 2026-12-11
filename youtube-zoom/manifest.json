@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Peek",
-  "version": "1.12.1",
+  "version": "1.13.0",
   "description": "Click a YouTube video to peek at it without leaving the page, and tidy up the rest of YouTube.",
   "permissions": ["storage"],
   "icons": {
@@ -17,6 +17,9 @@
     },
     "default_title": "Peek settings",
     "default_popup": "src/popup/popup.html"
+  },
+  "background": {
+    "service_worker": "src/background.js"
   },
   "content_scripts": [
     {
@@ -36,6 +39,7 @@
         "src/features/titles.js",
         "src/features/filter.js",
         "src/features/cap.js",
+        "src/features/refresh.js",
         "src/page/motion.js",
         "src/page/page.js",
         "src/player/transcript.js",

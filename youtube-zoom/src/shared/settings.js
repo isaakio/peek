@@ -33,5 +33,8 @@ globalThis.YTZSettings = (() => {
     callback(await load());
   }
 
-  return { DEFAULTS, load, save, watch };
+  /** Not a setting: the popup's "Free up memory" button changes it. */
+  const FREE_MEMORY_KEY = 'freeMemoryAt';
+
+  return { DEFAULTS, FREE_MEMORY_KEY, load, save, watch };
 })();

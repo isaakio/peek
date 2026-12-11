@@ -126,3 +126,44 @@ input[type="number"] {
   outline: 2px solid #3ea6ff;
   outline-offset: 1px;
 }
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+header h1 {
+  margin: 0;
+}
+
+button {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--line);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+#freeMemory-status {
+  margin: 0 0 4px;
+}
+
+#freeMemory-status:empty {
+  display: none;
+}

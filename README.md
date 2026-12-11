@@ -26,6 +26,7 @@ Peek is a browser extension for desktop YouTube, built for Brave. Click a video 
 - Hide Shorts
 - Calm ALL-CAPS titles
 - Speed mode: no animations, video previews or hover loading
+- Free up memory: one button reopens your YouTube tabs in fresh tabs, keeping your place in each video
 
 ## Install
 
@@ -52,6 +53,7 @@ youtube-zoom/            the extension; load this folder in Brave
   manifest.json
   icons/                 toolbar and store icons (icon.svg is the source)
   src/
+    background.js        swaps tabs for fresh ones for "Free up memory"
     shared/              helpers and the settings every part uses
     features/            changes to YouTube pages: filters, channel limit,
                          Shorts, titles, Speed mode
@@ -72,5 +74,6 @@ Plain JavaScript, HTML and CSS using Chrome's Manifest V3, with no libraries or 
 
 - YouTube changes its pages often, so features can stop working until updated.
 - It has been tested mainly in Brave.
+- Brave keeps some memory from every YouTube page shown inside a tab until that tab closes, including videos opened in Peek. This also happens without Peek. **Free up memory** gets it back.
 
 Peek is an independent project and is not affiliated with or endorsed by YouTube or Google.

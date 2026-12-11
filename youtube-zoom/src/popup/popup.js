@@ -57,4 +57,17 @@
     showSideSpace();
     Settings.save({ sideSpace: Number(slider.value) });
   });
+
+  // Each YouTube tab sees this change and is swapped for a fresh one (refresh.js).
+  const freeButton = $('freeMemory');
+  const freeStatus = $('freeMemory-status');
+  freeButton.addEventListener('click', async () => {
+    freeButton.disabled = true;
+    freeStatus.textContent = 'Reopening your YouTube tabs…';
+    await chrome.storage.local.set({ [Settings.FREE_MEMORY_KEY]: Date.now() });
+    setTimeout(() => {
+      freeButton.disabled = false;
+      freeStatus.textContent = 'Done. Your YouTube tabs are fresh.';
+    }, 2000);
+  });
 })();
